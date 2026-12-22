@@ -4,7 +4,7 @@ A cat-themed pachinko game for phones and desktop browsers. Launch balls through
 
 ## Play
 
-Open `index.html` in a browser. The whole game is in that one file, with no build step or dependencies. It loads one font from Google Fonts and falls back to a system font offline. Progress is saved in the browser's local storage.
+Open `index.html` in a browser. The whole game is in that one file, with no build step or dependencies. It loads one font from Google Fonts and falls back to a system font offline. Progress is saved in the browser's local storage, and players who sign up also get it saved to their account. Accounts use Supabase and need a one-time setup, covered in [backend/README.md](backend/README.md).
 
 ## Tuning simulations
 
