@@ -14,4 +14,4 @@ The game talks to Supabase directly from the browser, with no server of its own.
 ## How syncing works
 - The game always saves on the device.
 - While a player is logged in, it also uploads every 10 seconds when something has changed, and when the tab is hidden or closed.
-- On login, an account that already has a save uses it, unless this device holds a newer save from the same account. Guest progress is only copied into an account that has no save yet.
+- On login, an account that already has a save keeps it. Guest progress on the device only moves into an account that has no save yet. For the same account on the same device, the newer save wins.

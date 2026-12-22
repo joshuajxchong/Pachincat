@@ -153,7 +153,7 @@ header .ic{display:none;width:22px;height:22px}
     <div class="panel">
       <div class="shead"><h2 id="authTitle">Save your cats</h2><button id="authClose" aria-label="Close account page">Close</button></div>
       <div id="authForm">
-        <p class="note">Make an account to keep your balls, upgrades and cats on any device.</p>
+        <p class="note">Make an account to keep your tokens, upgrades and cats on any device.</p>
         <div class="tabs" role="tablist"><button role="tab" id="tabUp" aria-selected="true">Sign up</button><button role="tab" id="tabIn" aria-selected="false">Log in</button></div>
         <form id="authF" novalidate>
           <label class="afield">Email<input id="aEmail" type="email" autocomplete="email" required></label>
@@ -1061,14 +1061,14 @@ async function pushSave(keepalive=false){
   } catch (e) { cloud.err = e.message; }
   cloud.busy = false; syncLabel();
 }
-// after logging in: an account's own save beats guest play or another account's save on this device; otherwise the newer save wins
-// (a guest's progress moves into an account that has no save yet)
+// after logging in: load the account's save, or upload the device save if the account has none
 async function pullSave(){
   if (!(await freshToken())) return;
   const uid = cloud.session.user.id;
   try {
     const rows = await sb('/rest/v1/progress?select=data,updated_at&user_id=eq.' + encodeURIComponent(uid));
     const row = rows?.[0], cloudT = row ? Date.parse(row.updated_at) : 0;
+    // an account that already has a save keeps it; guest progress only moves into an account with no save
     if (row && (saveOwner !== uid || cloudT >= saveT0)){ applySave(row.data); saveT0 = cloudT; saveOwner = uid; lastSnap = JSON.stringify(snapshot()); cloud.dirty = false; persist(); cloud.last = Date.now(); toast('Progress loaded', 1200); }
     else { saveOwner = uid; cloud.dirty = true; persist(); await pushSave(); }
     cloud.err = '';
