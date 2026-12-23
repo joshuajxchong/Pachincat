@@ -629,13 +629,16 @@ const CATS = [
 const catById = id => CATS.find(c => c.id === id);
 const owned = new Set(Array.isArray(save.cats) ? save.cats.filter(id => BREEDS[id]) : ['tabby','tuxedo','calico','siamese','black']);
 const cats = []; let nextEvent = 8 + Math.random()*10;
-function spawnCat(){
+const HELLO = "hi I'm mew around here!", HELLO_T = 6;
+// spawnCat() picks a random owned cat; spawnCat(id, true) brings out a specific, newly bought cat that says hello
+function spawnCat(id, intro=false){
   const pool = CATS.filter(c => owned.has(c.id)), total = pool.reduce((a,c) => a + RARITY[c.rarity].weight, 0);
-  let r = Math.random()*total, pick = pool[0];
-  for (const c of pool){ r -= RARITY[c.rarity].weight; if (r <= 0){ pick = c; break; } }
+  let r = Math.random()*total, pick = (id && catById(id)) || pool[0];
+  if (!id) for (const c of pool){ r -= RARITY[c.rarity].weight; if (r <= 0){ pick = c; break; } }
   const breed = pick.id, golden = pick.rarity === 'Legendary';
   const dir = Math.random()<0.5 ? 1 : -1, y = 470 + Math.random()*120;
-  cats.push({breed, dir, x: dir>0 ? -40 : W+40, y, speed: (breed==='ninja' ? 80 : breed==='persian' ? 24 : 34)+Math.random()*16, pets:0, petCd:0, happy:0, t:0, golden, pay: RARITY[pick.rarity].pay});
+  const speed = (breed==='ninja' ? 80 : breed==='persian' ? 24 : 34)+Math.random()*16;
+  cats.push({breed, dir, x: dir>0 ? -40 : W+40, y, speed: intro ? Math.min(speed, 30) : speed, baseSpeed: speed, intro, pets:0, petCd:0, happy:0, t:0, golden, pay: RARITY[pick.rarity].pay});
   sfx.meow();
 }
 function kittenShower(){
@@ -710,7 +713,11 @@ function walkingCat(c){
   ctx.restore();
   catFace(c.x + c.dir*22, c.y-14+bob, 26, c.breed, c.happy>0);
   // pet hint
-  if (c.pets < 3){ ctx.fillStyle = col.glass; ctx.globalAlpha=0.9; const tx = c.x, ty = c.y-44; ctx.beginPath(); ctx.roundRect(tx-24,ty-10,48,18,9); ctx.fill(); ctx.globalAlpha=1; ctx.fillStyle = col.ink; ctx.font='700 11px "Baloo 2",sans-serif'; ctx.textAlign='center'; ctx.fillText(c.golden?'pet me!!':'pet me', tx, ty+3); }
+  if (c.intro && c.t < HELLO_T){ ctx.font='800 12px "Baloo 2",sans-serif'; const bw = ctx.measureText(HELLO).width + 18, tx = Math.max(bw/2+6, Math.min(W-bw/2-6, c.x)), ty = c.y-48;
+    ctx.fillStyle = col.glass; ctx.strokeStyle = col.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(tx-bw/2,ty-12,bw,22,11); ctx.fill(); ctx.stroke();
+    const px = Math.max(tx-bw/2+14, Math.min(tx+bw/2-14, c.x)); ctx.beginPath(); ctx.moveTo(px-5,ty+10); ctx.lineTo(px,ty+17); ctx.lineTo(px+5,ty+10); ctx.fill();
+    ctx.fillStyle = col.ink; ctx.textAlign='center'; ctx.fillText(HELLO, tx, ty+4); }
+  else if (c.pets < 3){ ctx.fillStyle = col.glass; ctx.globalAlpha=0.9; const tx = c.x, ty = c.y-44; ctx.beginPath(); ctx.roundRect(tx-24,ty-10,48,18,9); ctx.fill(); ctx.globalAlpha=1; ctx.fillStyle = col.ink; ctx.font='700 11px "Baloo 2",sans-serif'; ctx.textAlign='center'; ctx.fillText(c.golden?'pet me!!':'pet me', tx, ty+3); }
 }
 
 
@@ -959,9 +966,11 @@ function renderCats(){
   }).join('');
   for (const cnv of $('catGrid').querySelectorAll('canvas')) drawCatCard(cnv, cnv.dataset.cat, !owned.has(cnv.dataset.cat));
 }
-let catsReturn = null;
+let catsReturn = null, newCats = [];
 function openCats(){ overlayOpen = true; catsReturn = document.activeElement; charging.clear(); renderCats(); $('catsPage').hidden = false; $('catsClose').focus(); }
-function closeCats(){ overlayOpen = false; $('catsPage').hidden = true; last = performance.now(); catsReturn?.focus?.(); }
+function closeCats(){ overlayOpen = false; $('catsPage').hidden = true; last = performance.now(); catsReturn?.focus?.();
+  newCats.forEach((id, i) => setTimeout(() => { if (owned.has(id)) spawnCat(id, true); }, 500 + i*2500)); newCats = [];   // newly bought cats come out to say hi, one after another
+}
 $('catsBtn').addEventListener('click', openCats);
 $('catsClose').addEventListener('click', closeCats);
 $('catsPage').addEventListener('click', ev => {
@@ -969,7 +978,7 @@ $('catsPage').addEventListener('click', ev => {
   const btn = ev.target.closest('button[data-unlock]'); if (!btn) return;
   const c = catById(btn.dataset.unlock), cost = RARITY[c.rarity].cost;
   if (owned.has(c.id) || g.balls < cost) return;
-  g.balls -= cost; owned.add(c.id); persist(); sfx.jackpot(); sfx.meow();
+  g.balls -= cost; owned.add(c.id); newCats.push(c.id); persist(); sfx.jackpot(); sfx.meow();
   toast(`${c.name} unlocked!`, 1400);
   const idx = CATS.indexOf(c); renderCats(); $('catGrid').children[idx]?.querySelector('.own')?.setAttribute('tabindex','-1'); $('catGrid').children[idx]?.querySelector('.own')?.focus();
 });
@@ -999,7 +1008,7 @@ function frame(now){
   // random events
   if (!overlayOpen) nextEvent -= dt;
   if (nextEvent <= 0){ if (Math.random() < 0.75 || cats.length) { if (!cats.length) spawnCat(); } else kittenShower(); nextEvent = 18 + Math.random()*22; }
-  for (let i=cats.length-1;i>=0;i--){ const c = cats[i]; if (overlayOpen) break; c.t += dt; c.x += c.dir*c.speed*dt*(c.happy>0?0.3:1); c.petCd -= dt; c.happy -= dt; if (c.x < -60 || c.x > W+60) cats.splice(i,1); }
+  for (let i=cats.length-1;i>=0;i--){ const c = cats[i]; if (overlayOpen) break; c.t += dt; if (c.intro && c.t >= HELLO_T && c.pets < 3) c.speed = Math.max(c.speed, c.baseSpeed); c.x += c.dir*c.speed*dt*(c.happy>0?0.3:1); c.petCd -= dt; c.happy -= dt; if (c.x < -60 || c.x > W+60) cats.splice(i,1); }
   refill(dt);
   saveT += dt; if (saveT > 2){ saveT = 0; persist(); }
   $('count').textContent = g.balls.toLocaleString();
