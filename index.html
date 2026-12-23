@@ -82,9 +82,12 @@ h1{white-space:nowrap}
 #outBtn{position:absolute;top:8px;right:8px;min-height:34px;padding:0 12px;border-radius:999px;font-size:14px;background:var(--glass);border:2px solid var(--cab2);color:var(--ink);z-index:2}
 #outBtn[hidden]{display:none}
 header .ic{display:none;width:22px;height:22px}
-@media(max-width:430px){header button{width:40px;padding:0 !important;flex:none;display:grid;place-items:center}header .lbl{display:none}header .ic{display:block}h1{flex:1}}
-@media(max-width:380px){h1{font-size:18px !important}header button{padding:0 6px !important;font-size:14px !important}}
-@media(max-width:430px){header{gap:5px}h1{font-size:21px}header button{padding:0 8px;font-size:15px}.chip{padding:4px 9px 2px;font-size:16px}.chip b{font-size:17px}}
+@media(max-width:540px){header button{width:40px;padding:0;flex:none;display:grid;place-items:center}header .lbl{display:none}header .ic{display:block}}
+@media(max-width:480px){header{gap:5px}h1{font-size:21px}.chip{padding:4px 9px 2px;font-size:16px}.chip b{font-size:17px}}
+/* phones: the title stacks on two lines so a long ball count never covers it */
+@media(max-width:420px){h1{font-size:18px}h1 span{display:block}}
+@media(max-width:380px){h1{font-size:16px}}
+@media(max-width:359px){header{gap:3px}h1{font-size:14px}header button,#acct{width:36px}header .chip{padding:4px 7px 2px}header .chip b{font-size:16px}header .chip .ball{display:none}}
 #toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);background:var(--glass);color:var(--ink);padding:10px 18px;border-radius:16px;font-weight:800;font-size:22px;text-align:center;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 6px 24px #0003;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #refill{position:absolute;inset:auto 0 18% 0;margin:auto;width:max-content;max-width:90%;background:var(--glass);padding:12px 18px;border-radius:16px;font-weight:700;text-align:center;display:none;box-shadow:0 6px 24px #0003}
@@ -1011,7 +1014,7 @@ function frame(now){
   for (let i=cats.length-1;i>=0;i--){ const c = cats[i]; if (overlayOpen) break; c.t += dt; if (c.intro && c.t >= HELLO_T && c.pets < 3) c.speed = Math.max(c.speed, c.baseSpeed); c.x += c.dir*c.speed*dt*(c.happy>0?0.3:1); c.petCd -= dt; c.happy -= dt; if (c.x < -60 || c.x > W+60) cats.splice(i,1); }
   refill(dt);
   saveT += dt; if (saveT > 2){ saveT = 0; persist(); }
-  $('count').textContent = g.balls.toLocaleString();
+  $('count').textContent = g.balls < 1e6 ? g.balls.toLocaleString() : (Math.floor(g.balls/1e4)/100) + 'M';   // the shop and Cats page show the full number
   // draw
   if (spriteScale !== scale*dpr){ makeBallSprite(); spriteScale = scale*dpr; }
   ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);
