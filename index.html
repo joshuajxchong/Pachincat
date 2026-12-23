@@ -79,6 +79,8 @@ h1{white-space:nowrap}
 .amsg{min-height:20px;margin:10px 0 0;font-weight:700;font-size:14px;color:var(--soft)}
 .amsg.err{color:#c0306a}
 .who{margin:12px 0 0;padding:12px;border-radius:14px;background:var(--field);font-weight:700;word-break:break-all}
+#outBtn{position:absolute;top:8px;right:8px;min-height:34px;padding:0 12px;border-radius:999px;font-size:14px;background:var(--glass);border:2px solid var(--cab2);color:var(--ink);z-index:2}
+#outBtn[hidden]{display:none}
 header .ic{display:none;width:22px;height:22px}
 @media(max-width:430px){header button{width:40px;padding:0 !important;flex:none;display:grid;place-items:center}header .lbl{display:none}header .ic{display:block}h1{flex:1}}
 @media(max-width:380px){h1{font-size:18px !important}header button{padding:0 6px !important;font-size:14px !important}}
@@ -133,6 +135,7 @@ header .ic{display:none;width:22px;height:22px}
     <div id="toast"></div>
     <div id="refill"></div>
     <div id="buffs" aria-live="polite"></div>
+    <button id="outBtn" hidden>Log out</button>
   </div>
   <div id="catsPage" class="overlay" role="dialog" aria-modal="true" aria-labelledby="catsTitle" hidden>
     <div class="panel">
@@ -487,6 +490,7 @@ function resize(){
   dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   cv.style.width = W*scale+'px'; cv.style.height = H*scale+'px';
   cv.width = Math.round(W*scale*dpr); cv.height = Math.round(H*scale*dpr);
+  $('outBtn').style.right = Math.max(8, (st.width - W*scale)/2 + 8) + 'px';   // keep it on the cabinet's top-right corner
 }
 const ro = new ResizeObserver(resize); ro.observe($('stage'));
 
@@ -1077,7 +1081,7 @@ async function pullSave(){
 }
 // UI
 let authMode = 'up', authReturn = null;
-const acctLabel = () => { const on = !!cloud.session; $('acct').classList.toggle('on', on); $('acct').setAttribute('aria-label', on ? 'Account: logged in' : 'Account: sign up or log in'); };
+const acctLabel = () => { const on = !!cloud.session; $('acct').classList.toggle('on', on); $('acct').setAttribute('aria-label', on ? 'Account: logged in' : 'Account: sign up or log in'); $('outBtn').hidden = !on; };
 function syncLabel(){
   if ($('authPage').hidden || !cloud.session) return;
   $('aSync').classList.toggle('err', !!cloud.err);
@@ -1131,8 +1135,9 @@ $('aSyncNow').addEventListener('click', async () => { persist(); cloud.dirty = t
 $('aOut').addEventListener('click', async () => {
   await pushSave();
   try { await sb('/auth/v1/logout', {method:'POST'}); } catch {}
-  setSession(null); save.guest = true; persist(); acctLabel(); renderAuth(); setMode('in'); msg('Logged out. Your progress stays on this device.');
+  setSession(null); save.guest = true; persist(); acctLabel(); renderAuth(); setMode('in'); msg('Logged out. Your progress stays on this device.'); toast('Logged out', 1200);
 });
+$('outBtn').addEventListener('click', () => $('aOut').click());
 // background sync: every 10 s while there are changes, and when the tab is hidden or closed
 setInterval(() => { if (cloud.dirty && cloud.session) pushSave(); }, 10000);
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && cloud.dirty && cloud.session){ persist(); pushSave(true); } });
