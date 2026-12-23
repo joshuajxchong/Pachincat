@@ -96,6 +96,14 @@ h1{white-space:nowrap}
 .lmark{position:absolute;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--ink);opacity:.35;left:calc(100% - 28px)}
 .lknob{position:absolute;top:2px;right:2px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff9,transparent 55%),var(--accent);box-shadow:0 3px 0 var(--cab2);will-change:transform}
 #lever.pulling .ltrack{cursor:grabbing}
+#feedPage{position:fixed;inset:0;background:#2a1c4d88;display:flex;align-items:center;justify-content:center;z-index:5;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#feedPage[hidden]{display:none}
+#feedBtn{position:absolute;top:8px;min-height:34px;padding:0 12px;border-radius:999px;font-size:14px;background:var(--glass);border:2px solid var(--cab2);color:var(--ink);z-index:2}
+#feedBtn b{color:var(--accent)}
+.item .acts{grid-row:1/3;grid-column:2;display:flex;gap:6px}
+.item .acts button{grid-row:auto;grid-column:auto;min-width:64px}
+.item .acts .use{background:var(--cab2)}
+.item .acts button:disabled{background:var(--cab);color:var(--soft)}
 #outBtn{position:absolute;top:8px;right:8px;min-height:34px;padding:0 12px;border-radius:999px;font-size:14px;background:var(--glass);border:2px solid var(--cab2);color:var(--ink);z-index:2}
 #outBtn[hidden]{display:none}
 header .ic{display:none;width:22px;height:22px}
@@ -156,6 +164,7 @@ header .ic{display:none;width:22px;height:22px}
     <div id="refill"></div>
     <div id="buffs" aria-live="polite"></div>
     <button id="outBtn" hidden>Log out</button>
+    <button id="feedBtn" aria-haspopup="dialog">Feed</button>
   </div>
   <div id="catsPage" class="overlay" role="dialog" aria-modal="true" aria-labelledby="catsTitle" hidden>
     <div class="panel">
@@ -169,6 +178,7 @@ header .ic{display:none;width:22px;height:22px}
       <div class="shead"><h2 id="shopTitle">Cat shop</h2><div class="chip"><i class="ball"></i><b id="shopCount">0</b></div><button id="shopClose" aria-label="Close shop">Close</button></div>
       <p class="note">The game pauses while the shop is open.</p>
       <h3>Power-ups</h3><div id="shopBuffs" class="items"></div>
+      <h3>Food</h3><div id="shopFood" class="items"></div>
       <h3>Upgrades</h3><div id="shopUpg" class="items"></div>
     </div>
   </div>
@@ -192,6 +202,13 @@ header .ic{display:none;width:22px;height:22px}
         <button class="abtn" id="aSyncNow">Save now</button>
         <button class="alink" id="aOut">Log out</button>
       </div>
+    </div>
+  </div>
+  <div id="feedPage" role="dialog" aria-modal="true" aria-labelledby="feedTitle" hidden>
+    <div class="panel">
+      <div class="shead"><h2 id="feedTitle">Feeding time</h2><div class="chip"><i class="ball"></i><b id="feedCount">0</b></div><button id="feedClose" aria-label="Close feeding">Close</button></div>
+      <p class="note">Put out a bowl of food. If one of your cats comes to eat it, you get 1 free spin. Tastier food brings a cat more often.</p>
+      <div id="feedFoods" class="items"></div>
     </div>
   </div>
   <div id="setPage" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
@@ -491,7 +508,7 @@ function update(g, dt, sub=10){
   } else w.attackerOpen = false;
   return hits;
 }
-globalThis.PK = {POCKETS,MOUSE,LY,W,H,BR,C,R,CFG,SYMBOLS,makeGame,update,movingSegs};
+globalThis.PK = {POCKETS,MOUSE,LY,W,H,BR,C,R,CFG,SYMBOLS,makeGame,update,movingSegs,drawSpin};
 }
 </script>
 
@@ -510,7 +527,7 @@ if (save.upg) Object.assign(g.upg, save.upg);
 if (save.buffs) Object.assign(g.buffs, save.buffs);
 let skin = save.skin || 'violet', sound = save.sound !== false;
 const cloud = {dirty:false, session:null, last:0, busy:false, err:''};
-const snapshot = () => ({balls:g.balls, skin, sound, music, launch:launchMode, upg:g.upg, buffs:g.buffs, cats:[...owned]});
+const snapshot = () => ({balls:g.balls, skin, sound, music, launch:launchMode, food:{...food}, upg:g.upg, buffs:g.buffs, cats:[...owned]});
 let saveT0 = save.t || 0, saveOwner = save.owner || null, lastSnap = '';
 const persist = () => { const d = snapshot(), j = JSON.stringify(d); if (j !== lastSnap){ lastSnap = j; saveT0 = Date.now(); cloud.dirty = true; } try { localStorage.setItem('pachinkcat', JSON.stringify({...d, t:saveT0, owner:saveOwner, guest:save.guest})); } catch {} };
 const applySkin = () => { if (skin==='violet') delete document.documentElement.dataset.skin; else document.documentElement.dataset.skin = skin; readColors(); };
@@ -526,7 +543,8 @@ function resize(){
   dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   cv.style.width = W*scale+'px'; cv.style.height = H*scale+'px';
   cv.width = Math.round(W*scale*dpr); cv.height = Math.round(H*scale*dpr);
-  $('outBtn').style.right = Math.max(8, (st.width - W*scale)/2 + 8) + 'px';   // keep it on the cabinet's top-right corner
+  $('outBtn').style.right = Math.max(8, (st.width - W*scale)/2 + 8) + 'px';
+  $('feedBtn').style.left = Math.max(8, (st.width - W*scale)/2 + 8) + 'px';   // keep it on the cabinet's top-right corner
 }
 const ro = new ResizeObserver(resize); ro.observe($('stage'));
 
@@ -1150,6 +1168,83 @@ const UPGRADES = [
   {id:'bowls',  name:'Bigger Bowls', desc:'Yarn baskets, fish bowls and tins pay +1 per level.', costs:[400,1000]},
   {id:'magnet', name:'Cat Charm', desc:'Petting a cat gives +5 more balls per level.', costs:[250,600,1200]},
 ];
+/* ---------- food + feeding time ----------
+   A free spin is worth about 8 balls on average (sim/spinval.mjs, 120,000 balls, CATPOT rounds and Fever included).
+   Every food's expected value stays well below its price, even with Catnip Reels maxed, so feeding is a fun
+   way to spend balls, not a way to farm them. */
+const FOODS = [
+  {id:'kibble', name:'Kibbles', desc:'Crunchy and cheap. A cat comes 15% of the time.', cost:15, chance:0.15, color:'#c98a4b'},
+  {id:'tuna',   name:'Tuna',    desc:'Hard to resist. A cat comes 30% of the time.',   cost:30, chance:0.30, color:'#e8a0a8'},
+  {id:'churu',  name:'Churu',   desc:'The ultimate treat. A cat comes 45% of the time.', cost:50, chance:0.45, color:'#f0c24b'},
+];
+const food = {kibble:0, tuna:0, churu:0};
+if (save.food) for (const k of Object.keys(food)) food[k] = Math.max(0, save.food[k] | 0);
+let feeding = null, feedReturn = null;
+const foodById = id => FOODS.find(f => f.id === id);
+function foodRow(f, withUse){
+  const n = food[f.id];
+  return `<div class="item"><b>${f.name} <span style="color:var(--soft);font-size:14px">you have ${n}</span></b><small>${f.desc}</small><span class="acts">${withUse ? `<button class="use" data-usefood="${f.id}" ${!n || feeding ? 'disabled' : ''}>Use</button>` : ''}<button data-buyfood="${f.id}" ${g.balls < f.cost ? 'disabled' : ''} aria-label="Buy ${f.name} for ${f.cost} balls">${f.cost}</button></span></div>`;
+}
+function feedLabel(){ const n = food.kibble + food.tuna + food.churu; $('feedBtn').innerHTML = n ? `Feed <b>${n}</b>` : 'Feed'; $('feedBtn').setAttribute('aria-label', `Feeding time, ${n} food${n===1?'':'s'}`); }
+function buyFood(id){ const f = foodById(id); if (g.balls < f.cost) return; g.balls -= f.cost; food[id]++; sfx.pocket(); toast(`${f.name} added`, 900); feedLabel(); persist(); }
+function renderFeed(){ $('feedCount').textContent = g.balls.toLocaleString(); $('feedFoods').innerHTML = FOODS.map(f => foodRow(f, true)).join(''); }
+function openFeed(){ overlayOpen = true; feedReturn = document.activeElement; charging.clear(); renderFeed(); $('feedPage').hidden = false; $('feedClose').focus(); }
+function closeFeed(){ overlayOpen = false; $('feedPage').hidden = true; last = performance.now(); feedReturn?.focus?.(); }
+feedLabel();
+$('feedBtn').addEventListener('click', openFeed);
+$('feedClose').addEventListener('click', closeFeed);
+$('feedPage').addEventListener('click', ev => {
+  if (ev.target.id === 'feedPage') return closeFeed();
+  const b = ev.target.closest('button[data-buyfood]'); if (b){ buyFood(b.dataset.buyfood); renderFeed(); $('feedPage').querySelector(`[data-buyfood="${b.dataset.buyfood}"]`)?.focus(); return; }
+  const u = ev.target.closest('button[data-usefood]'); if (u){ closeFeed(); startFeeding(u.dataset.usefood); }
+});
+// the bowl goes on one side of the cat walk; a cat comes from the nearest edge, eats, and walks back with a heart
+function startFeeding(id){
+  if (feeding || !food[id]) return;
+  const f = foodById(id); food[id]--; feedLabel(); persist();
+  const left = Math.random() < 0.5, bx = left ? 112 : 288, pool = CATS.filter(c => owned.has(c.id));
+  const come = Math.random() < f.chance, cat = pool[Math.floor(Math.random()*pool.length)];
+  feeding = {f, bx, by: 598, t:0, state:'wait', come, wait: come ? 1.2 + Math.random()*1.3 : 4.5, cat: {breed: cat.id, dir: left ? 1 : -1, x: left ? -40 : W+40, y: 585, t:0, pets:3, happy:0}, name: cat.name, fill: 1};
+  toast(`You put out some ${f.name.toLowerCase()}…`, 1200);
+}
+function updateFeeding(dt){
+  const fd = feeding, c = fd.cat; fd.t += dt;
+  if (fd.state === 'wait' && fd.t >= fd.wait){
+    if (fd.come){ fd.state = 'walk'; toast(`Feeding time! ${fd.name} smells the ${fd.f.name.toLowerCase()}`, 1600); sfx.meow(); }
+    else { fd.state = 'gone'; fd.t = 0; toast(`No cat came for the ${fd.f.name.toLowerCase()} this time`, 1600); }
+  } else if (fd.state === 'walk'){
+    c.t += dt; c.x += c.dir*62*dt;
+    if ((c.dir > 0 && c.x >= fd.bx - 24) || (c.dir < 0 && c.x <= fd.bx + 24)){ c.x = fd.bx - c.dir*24; fd.state = 'eat'; fd.et = 0; fd.nom = 0; }
+  } else if (fd.state === 'eat'){
+    fd.et += dt; fd.fill = Math.max(0, 1 - fd.et/2.2);
+    if (fd.et >= fd.nom*0.55){ fd.nom++; floater(fd.bx + (Math.random()-0.5)*16, fd.by - 18, 'nom', col.soft); sfx.purr(); }
+    if (fd.et >= 2.2){
+      fd.state = 'leave'; c.dir = -c.dir; c.happy = 0; fd.lt = 0;
+      g.held.push(PK.drawSpin(g)); floater(200, 330, '+1 free spin', col.accent); toast(`${fd.name} loved it! +1 free spin`, 1600); sfx.jackpot();
+    }
+  } else if (fd.state === 'leave'){
+    fd.lt += dt; c.t += dt; c.x += c.dir*70*dt;
+    if (c.x < -60 || c.x > W+60) feeding = null;
+  } else if (fd.state === 'gone'){ if (fd.t > 0.8) feeding = null; }
+}
+function drawFeeding(){
+  const fd = feeding, c = fd.cat;
+  ctx.save(); ctx.globalAlpha = fd.state === 'gone' ? Math.max(0, 1 - fd.t/0.8) : 1;
+  // bowl with food that shrinks as the cat eats
+  ctx.fillStyle = fd.f.color; ctx.beginPath(); ctx.ellipse(fd.bx, fd.by - 3, 11*Math.max(0.2, fd.fill), 4*Math.max(0.3, fd.fill), 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = col.accent; ctx.strokeStyle = 'rgba(40,20,60,.45)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(fd.bx-14, fd.by-3); ctx.quadraticCurveTo(fd.bx, fd.by+12, fd.bx+14, fd.by-3); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '800 6px "Baloo 2",sans-serif'; ctx.textAlign = 'center'; ctx.fillText('MEOW', fd.bx, fd.by + 3);
+  if (fd.state === 'wait' && !reduceMotion.matches){ ctx.strokeStyle = col.soft; ctx.lineWidth = 1.2; ctx.globalAlpha *= 0.6; for (const dx of [-5, 3]){ ctx.beginPath(); ctx.moveTo(fd.bx+dx, fd.by-10); ctx.bezierCurveTo(fd.bx+dx-4, fd.by-16-Math.sin(fd.t*3)*2, fd.bx+dx+4, fd.by-20, fd.bx+dx, fd.by-27); ctx.stroke(); } }
+  ctx.restore();
+  if (fd.state === 'walk' || fd.state === 'eat' || fd.state === 'leave'){
+    walkingCat(c);
+    if (fd.state === 'leave' && fd.lt < 3){ const hx = Math.max(20, Math.min(W-20, c.x + c.dir*20)), hy = c.y - 50 - (reduceMotion.matches ? 0 : Math.sin(fd.lt*5)*1.5);
+      ctx.fillStyle = col.glass; ctx.strokeStyle = col.accent; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.roundRect(hx-14, hy-12, 28, 24, 12); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(hx-4, hy+11); ctx.lineTo(hx + c.dir*2, hy+18); ctx.lineTo(hx+4, hy+11); ctx.fill();
+      ctx.fillStyle = '#ff5f9e'; ctx.font = '800 17px "Baloo 2",sans-serif'; ctx.textAlign = 'center'; ctx.fillText('\u2665', hx, hy+6); }
+  }
+}
 let overlayOpen = false, shopReturn = null;
 function renderShop(){
   $('shopCount').textContent = g.balls.toLocaleString();
@@ -1157,6 +1252,7 @@ function renderShop(){
     const have = g.buffs[b.id] > 0 ? ` You have ${Math.ceil(g.buffs[b.id])} ${b.unit} left; buying adds more.` : '';
     return `<div class="item"><b>${b.name}</b><small>${b.desc}${have}</small><button data-buff="${b.id}" ${g.balls < b.cost ? 'disabled' : ''}>${b.cost}</button></div>`;
   }).join('');
+  $('shopFood').innerHTML = FOODS.map(f => foodRow(f, false)).join('');
   $('shopUpg').innerHTML = UPGRADES.map(u => {
     const lvl = g.upg[u.id], max = lvl >= u.costs.length, cost = u.costs[lvl];
     return `<div class="item"><b>${u.name} <span style="color:var(--soft);font-size:14px">level ${lvl}/${u.costs.length}</span></b><small>${u.desc}</small><button data-upg="${u.id}" ${max || g.balls < cost ? 'disabled' : ''}>${max ? 'Maxed' : cost}</button></div>`;
@@ -1168,12 +1264,13 @@ $('shopBtn').addEventListener('click', openShop);
 $('shopClose').addEventListener('click', closeShop);
 $('shop').addEventListener('click', ev => {
   if (ev.target.id === 'shop') return closeShop();
+  const fb = ev.target.closest('button[data-buyfood]'); if (fb){ buyFood(fb.dataset.buyfood); renderShop(); $('shop').querySelector(`[data-buyfood="${fb.dataset.buyfood}"]`)?.focus(); return; }
   const bb = ev.target.closest('button[data-buff]'), ub = ev.target.closest('button[data-upg]');
   if (bb){ const b = BUFFS.find(x => x.id === bb.dataset.buff); if (g.balls >= b.cost){ g.balls -= b.cost; g.buffs[b.id] += b.add; sfx.pocket(); toast(b.name+' ready!', 1000); } }
   if (ub){ const u = UPGRADES.find(x => x.id === ub.dataset.upg), lvl = g.upg[u.id], cost = u.costs[lvl]; if (cost && g.balls >= cost){ g.balls -= cost; g.upg[u.id]++; sfx.jackpot(); toast(u.name+' level '+g.upg[u.id], 1000); } }
   if (bb || ub){ persist(); renderShop(); const again = $('shop').querySelector(`[data-buff="${bb?.dataset.buff}"],[data-upg="${ub?.dataset.upg}"]`); again?.focus(); }
 });
-addEventListener('keydown', ev => { if (overlayOpen && ev.key === 'Escape'){ if (!$('shop').hidden) closeShop(); if (!$('catsPage').hidden) closeCats(); if (!$('authPage').hidden) closeAuth(); if (!$('setPage').hidden) closeSettings(); } });
+addEventListener('keydown', ev => { if (overlayOpen && ev.key === 'Escape'){ if (!$('shop').hidden) closeShop(); if (!$('catsPage').hidden) closeCats(); if (!$('authPage').hidden) closeAuth(); if (!$('setPage').hidden) closeSettings(); if (!$('feedPage').hidden) closeFeed(); } });
 let buffsText = '';
 function drawBuffs(){
   const t = [];
@@ -1257,6 +1354,7 @@ function frame(now){
   for (const b of g.w.balls){ ctx.drawImage(ballSprite, b.x-bs/2, b.y-bs/2, bs, bs); if (b.gold){ ctx.fillStyle = '#f5b82e'; ctx.beginPath(); ctx.arc(b.x,b.y,BR,0,7); ctx.fill(); ctx.fillStyle = '#fff6c9'; ctx.beginPath(); ctx.arc(b.x-1.6,b.y-1.6,1.6,0,7); ctx.fill(); } if (b.split){ ctx.strokeStyle = col.accent; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(b.x,b.y,BR+2,0,7); ctx.stroke(); } }
   for (const c of cats) walkingCat(c);
   if (shower){ if (!overlayOpen) updateShower(dt); if (shower) drawShower(); }
+  if (feeding){ if (!overlayOpen) updateFeeding(dt); if (feeding) drawFeeding(); }
   for (let i=fx.length-1;i>=0;i--){
     const f = fx[i]; f.t += dt;
     if (f.heart){ f.y -= 30*dt; f.x += f.vx*dt; ctx.globalAlpha = Math.max(0,1-f.t); ctx.fillStyle = f.star ? col.gold : '#ff6fa3'; ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillText(f.star ? '\u2726' : '\u2665', f.x, f.y); }
@@ -1298,6 +1396,7 @@ function applySave(d){
   if (Array.isArray(d.cats)){ owned.clear(); for (const id of d.cats) if (catById(id)) owned.add(id); }
   if (d.skin && SKINS.includes(d.skin)){ skin = d.skin; applySkin(); }
   if (typeof d.sound === 'boolean') sound = d.sound;
+  if (d.food) for (const k of Object.keys(food)) food[k] = Math.max(0, d.food[k] | 0), feedLabel();
   if (d.launch === 'hold' || d.launch === 'lever') setLaunch(d.launch, false);
   if (typeof d.music === 'boolean' && d.music !== music){ music = d.music; if (music){ ctxA(); startMusic(); } else stopMusic(); }
   sndLabel();
@@ -1403,7 +1502,7 @@ addEventListener('visibilitychange', () => { if (document.visibilityState === 'h
   if (cloud.session) pullSave();
   else if (!save.guest && !save.t) openAuth();
 })();
-window.__pk = {g, spawnCat, kittenShower, shower: () => shower, endShower: () => { shower = null; }, cloud, music: () => ({step: musStep, running: !!musTimer})};
+window.__pk = {g, spawnCat, kittenShower, feeding: () => feeding, food, startFeeding, shower: () => shower, endShower: () => { shower = null; }, cloud, music: () => ({step: musStep, running: !!musTimer})};
 }
 </script>
 </body>
