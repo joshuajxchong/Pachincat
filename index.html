@@ -17,7 +17,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #app{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(6px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
 header{width:100%;max-width:520px;display:flex;align-items:center;gap:8px;padding:2px 2px 6px}
-h1{font-size:26px;line-height:1;margin:0;font-weight:800;letter-spacing:.2px;flex:1}
+h1{font-size:23px;line-height:1;margin:0;font-weight:800;letter-spacing:.2px;flex:1}
 h1 span{color:var(--accent)}
 .chip{display:flex;align-items:center;gap:6px;background:var(--cab);border-radius:999px;padding:4px 12px 2px;font-weight:700;font-size:18px}
 .chip b{font-size:20px}
@@ -79,6 +79,24 @@ h1{white-space:nowrap}
 .amsg{min-height:20px;margin:10px 0 0;font-weight:700;font-size:14px;color:var(--soft)}
 .amsg.err{color:#c0306a}
 .who{margin:12px 0 0;padding:12px;border-radius:14px;background:var(--field);font-weight:700;word-break:break-all}
+#setPage{position:fixed;inset:0;background:#2a1c4d88;display:flex;align-items:center;justify-content:center;z-index:5;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#setPage[hidden]{display:none}
+.opts{display:grid;gap:8px}
+.opt{display:grid;gap:2px;text-align:left;background:var(--field);border:3px solid transparent;border-radius:16px;padding:10px 14px;min-height:64px}
+.opt b{font-size:17px}.opt small{font-weight:600;color:var(--soft);font-size:14px;line-height:1.3}
+.opt[aria-checked="true"]{border-color:var(--accent)}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw{display:grid;justify-items:center;gap:4px;padding:8px 4px;background:var(--field);border:3px solid transparent;border-radius:14px;font-size:14px}
+.sw i{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0002}
+.sw[aria-checked="true"]{border-color:var(--accent)}
+#lever{flex:1;display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:15px;color:var(--soft);touch-action:none;user-select:none;-webkit-user-select:none;border-radius:16px}
+#lever[hidden],.pow[hidden],#launch[hidden]{display:none}
+.ltrack{position:relative;height:56px;border-radius:999px;background:var(--cab);box-shadow:inset 0 3px 0 #0001;cursor:grab}
+.lspring{position:absolute;left:14px;top:50%;height:16px;margin-top:-8px;width:calc(100% - 48px);background:repeating-linear-gradient(90deg,var(--rail) 0 3px,transparent 3px 9px);border-radius:4px;transform-origin:left center}
+.lmark{position:absolute;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--ink);opacity:.35;left:calc(100% - 28px)}
+.lknob{position:absolute;top:2px;right:2px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff9,transparent 55%),var(--accent);box-shadow:0 3px 0 var(--cab2);transition:transform .14s cubic-bezier(.3,1.6,.6,1)}
+#lever.pulling .lknob{transition:none}
+#lever.pulling .ltrack{cursor:grabbing}
 #outBtn{position:absolute;top:8px;right:8px;min-height:34px;padding:0 12px;border-radius:999px;font-size:14px;background:var(--glass);border:2px solid var(--cab2);color:var(--ink);z-index:2}
 #outBtn[hidden]{display:none}
 header .ic{display:none;width:22px;height:22px}
@@ -128,7 +146,7 @@ header .ic{display:none;width:22px;height:22px}
   <header>
     <h1>Pachink<span>cat</span></h1>
     <div class="chip" title="Balls"><i class="ball"></i><b id="count">500</b></div>
-    <button id="skin" aria-label="Change colour skin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.6-1.2-.6-2 0-.8.7-1.4 1.5-1.4H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7 12.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span class="lbl">Skin</span></button>
+    <button id="set" aria-haspopup="dialog" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" transform="translate(-1 0)" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="lbl">Settings</span></button>
     <button id="snd" aria-label="Sound" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.4 6a8.5 8.5 0 0 1 0 12L17 16.6a6.5 6.5 0 0 0 0-9.2z"/></svg><span class="lbl">Sound</span></button>
     <button id="mus" aria-label="Music" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4l11-2v13.5a3 3 0 1 1-2-2.8V6.2l-7 1.3v10a3 3 0 1 1-2-2.8z"/></svg><span class="lbl">Music</span></button>
     <button id="acct" aria-haspopup="dialog" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3l3.2 4.2a8 8 0 0 1 7.6 0L19 3l.8 7A7.6 7.6 0 0 1 20 12a8 8 0 0 1-16 0c0-.7 0-1.4.2-2z"/><circle cx="9.3" cy="12" r="1.2" fill="var(--cab)"/><circle cx="14.7" cy="12" r="1.2" fill="var(--cab)"/></svg></button>
@@ -177,9 +195,25 @@ header .ic{display:none;width:22px;height:22px}
       </div>
     </div>
   </div>
+  <div id="setPage" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
+    <div class="panel">
+      <div class="shead"><h2 id="setTitle">Settings</h2><button id="setClose" aria-label="Close settings">Close</button></div>
+      <h3 id="lcLabel">Launch control</h3>
+      <div class="opts" role="radiogroup" aria-labelledby="lcLabel">
+        <button class="opt" role="radio" data-launch="hold"><b>Hold button</b><small>Hold the round button or the board, then release. Longer holds launch harder.</small></button>
+        <button class="opt" role="radio" data-launch="lever"><b>Pull lever</b><small>Pull the knob back and let go, like a real machine. The further you pull, the harder it launches.</small></button>
+      </div>
+      <h3 id="skLabel">Colour skin</h3>
+      <div class="swatches" role="radiogroup" aria-labelledby="skLabel"></div>
+    </div>
+  </div>
   <div id="controls">
     <button id="launch" aria-label="Hold to charge, release to launch a ball">Hold</button>
     <div class="pow"><span>Hold, then release</span><div id="meter" role="meter" aria-label="Launch strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i><b id="mark"></b></div></div>
+    <div id="lever" role="slider" tabindex="0" aria-label="Launch lever. Pull back with the left arrow, release with Enter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+      <span>Pull back, then let go</span>
+      <div class="ltrack"><i class="lspring"></i><b class="lmark"></b><i class="lknob"></i></div>
+    </div>
     <button id="catsBtn" aria-haspopup="dialog">Cats</button>
     <button id="shopBtn" aria-haspopup="dialog">Shop</button>
   </div>
@@ -477,7 +511,7 @@ if (save.upg) Object.assign(g.upg, save.upg);
 if (save.buffs) Object.assign(g.buffs, save.buffs);
 let skin = save.skin || 'violet', sound = save.sound !== false;
 const cloud = {dirty:false, session:null, last:0, busy:false, err:''};
-const snapshot = () => ({balls:g.balls, skin, sound, music, upg:g.upg, buffs:g.buffs, cats:[...owned]});
+const snapshot = () => ({balls:g.balls, skin, sound, music, launch:launchMode, upg:g.upg, buffs:g.buffs, cats:[...owned]});
 let saveT0 = save.t || 0, saveOwner = save.owner || null, lastSnap = '';
 const persist = () => { const d = snapshot(), j = JSON.stringify(d); if (j !== lastSnap){ lastSnap = j; saveT0 = Date.now(); cloud.dirty = true; } try { localStorage.setItem('pachinkcat', JSON.stringify({...d, t:saveT0, owner:saveOwner, guest:save.guest})); } catch {} };
 const applySkin = () => { if (skin==='violet') delete document.documentElement.dataset.skin; else document.documentElement.dataset.skin = skin; readColors(); };
@@ -910,7 +944,7 @@ function drawBoard(time){
   // centre display
   drawDisplay(time);
   // launcher lamp
-  ctx.fillStyle = col.cab2; ctx.fillRect(12,PK.LY+10,15,684-PK.LY-10); ctx.fillStyle = (g.queue.length||charging.size) ? col.accent : col.cab; ctx.beginPath(); ctx.arc(19.5,PK.LY+24,5,0,7); ctx.fill();
+  ctx.fillStyle = col.cab2; ctx.fillRect(12,PK.LY+10,15,684-PK.LY-10); ctx.fillStyle = (g.queue.length||charging.size||leverPull>0) ? col.accent : col.cab; ctx.beginPath(); ctx.arc(19.5,PK.LY+24,5,0,7); ctx.fill();
 }
 
 const reelPos = [0,0,0];
@@ -999,15 +1033,68 @@ function startCharge(id){ if (g.balls <= 0 || overlayOpen) return; audio(); char
 function release(id){ const t0 = charging.get(id); if (t0 === undefined) return; charging.delete(id); lastPower = power(t0); if (g.balls > g.queue.length) g.queue.push(lastPower); }
 function drawMeter(){ let p = 0; for (const t0 of charging.values()) p = Math.max(p, power(t0)); $('fill').style.width = (p*100)+'%'; $('mark').style.left = `calc(${lastPower*100}% - 2px)`; $('meter').setAttribute('aria-valuenow', Math.round(p*100)); }
 let lastStroke = null;
-cv.addEventListener('pointerdown', ev => { audio(); const p = boardPoint(ev); const c = catAt(p); if (c){ petCat(c); lastStroke = p; } else startCharge(ev.pointerId); });
+cv.addEventListener('pointerdown', ev => { audio(); const p = boardPoint(ev); const c = catAt(p); if (c){ petCat(c); lastStroke = p; } else if (launchMode === 'hold') startCharge(ev.pointerId); });
 for (const t of ['pointerup','pointercancel']) addEventListener(t, ev => release(ev.pointerId));
 cv.addEventListener('pointermove', ev => { if (!(ev.buttons & 1) && ev.pointerType==='mouse') { lastStroke=null; return; } const p = boardPoint(ev); const c = catAt(p); if (c && lastStroke && Math.hypot(p.x-lastStroke.x,p.y-lastStroke.y) > 18){ petCat(c); lastStroke = p; } });
 cv.addEventListener('pointerup', () => lastStroke = null);
 $('launch').addEventListener('pointerdown', ev => { ev.preventDefault(); $('launch').setPointerCapture?.(ev.pointerId); startCharge(ev.pointerId); });
 $('launch').addEventListener('contextmenu', ev => ev.preventDefault());
-addEventListener('keydown', ev => { if ((ev.key===' '||ev.key==='Enter') && !ev.repeat && (ev.target===document.body||ev.target.id==='launch')){ ev.preventDefault(); startCharge('key'); } });
+addEventListener('keydown', ev => { if ((ev.key===' '||ev.key==='Enter') && !ev.repeat && (ev.target===document.body||ev.target.id==='launch') && launchMode === 'hold'){ ev.preventDefault(); startCharge('key'); } });
 addEventListener('keyup', ev => { if (ev.key===' '||ev.key==='Enter') release('key'); });
-$('skin').addEventListener('click', () => { skin = SKINS[(SKINS.indexOf(skin)+1)%SKINS.length]; applySkin(); toast('Skin: '+skin, 900); persist(); });
+/* ---------- settings: launch control + colour skin ---------- */
+let launchMode = save.launch === 'lever' ? 'lever' : 'hold', setReturn = null;
+const SKIN_DOT = {violet:'#c9b3f5', sakura:'#f7b8cc', mint:'#9fe0c4', midnight:'#3b2f6b'};
+function setLaunch(mode, save_=true){
+  launchMode = mode; charging.clear(); leverSet(0);
+  $('launch').hidden = mode !== 'hold'; document.querySelector('.pow').hidden = mode !== 'hold'; $('lever').hidden = mode !== 'lever';
+  for (const b of document.querySelectorAll('[data-launch]')) b.setAttribute('aria-checked', b.dataset.launch === mode);
+  if (save_) persist();
+}
+function renderSettings(){
+  for (const b of document.querySelectorAll('[data-launch]')) b.setAttribute('aria-checked', b.dataset.launch === launchMode);
+  document.querySelector('.swatches').innerHTML = SKINS.map(k => `<button class="sw" role="radio" data-skin="${k}" aria-checked="${k===skin}"><i style="background:${SKIN_DOT[k]}"></i>${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+}
+function openSettings(){ overlayOpen = true; setReturn = document.activeElement; charging.clear(); leverSet(0); renderSettings(); $('setPage').hidden = false; $('setClose').focus(); }
+function closeSettings(){ overlayOpen = false; $('setPage').hidden = true; last = performance.now(); setReturn?.focus?.(); }
+$('set').addEventListener('click', openSettings);
+$('setClose').addEventListener('click', closeSettings);
+$('setPage').addEventListener('click', ev => {
+  if (ev.target.id === 'setPage') return closeSettings();
+  const lb = ev.target.closest('[data-launch]'); if (lb){ setLaunch(lb.dataset.launch); toast(lb.dataset.launch === 'lever' ? 'Launch: pull lever' : 'Launch: hold button', 900); return; }
+  const sb = ev.target.closest('[data-skin]'); if (sb){ skin = sb.dataset.skin; applySkin(); persist(); renderSettings(); $('setPage').querySelector(`[data-skin="${skin}"]`).focus(); }
+});
+
+/* ---------- pull lever: drag the knob back, let go to launch ---------- */
+let leverPull = 0, leverDrag = null;
+const lvRange = () => $('lever').querySelector('.ltrack').clientWidth - 56;
+function leverSet(p){
+  leverPull = Math.max(0, Math.min(1, p));
+  const lv = $('lever'); if (!lv) return;
+  lv.querySelector('.lknob').style.transform = `translateX(${-leverPull*lvRange()}px)`;
+  lv.querySelector('.lspring').style.transform = `scaleX(${1 - leverPull*0.82})`;
+  lv.setAttribute('aria-valuenow', Math.round(leverPull*100));
+}
+function leverRelease(){
+  const p = leverPull; $('lever').classList.remove('pulling'); leverDrag = null; leverSet(0);
+  if (p < 0.06 || overlayOpen) return;
+  lastPower = p; $('lever').querySelector('.lmark').style.left = `calc(100% - 28px - ${p*lvRange()}px)`;
+  if (g.balls > g.queue.length){ g.queue.push(p); tone(220 + p*260, 0.12, 'triangle', 0.12, 2.2); }
+}
+$('lever').addEventListener('pointerdown', ev => {
+  if (g.balls <= 0 || overlayOpen) return;
+  ev.preventDefault(); audio(); $('lever').setPointerCapture?.(ev.pointerId);
+  leverDrag = {id: ev.pointerId, x: ev.clientX, p0: leverPull}; $('lever').classList.add('pulling');
+});
+// the finger travels at least 170 px for full power, even when the track is short on small phones
+$('lever').addEventListener('pointermove', ev => { if (leverDrag && ev.pointerId === leverDrag.id) leverSet(leverDrag.p0 + (leverDrag.x - ev.clientX)/Math.max(lvRange(), 170)); });
+for (const t of ['pointerup','pointercancel']) $('lever').addEventListener(t, ev => { if (leverDrag && ev.pointerId === leverDrag.id) leverRelease(); });
+$('lever').addEventListener('keydown', ev => {
+  if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown'){ ev.preventDefault(); leverSet(leverPull + 0.1); }
+  else if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp'){ ev.preventDefault(); leverSet(leverPull - 0.1); }
+  else if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); ev.stopPropagation(); if (leverPull < 0.06) leverSet(0.6); leverRelease(); }
+});
+addEventListener('resize', () => leverSet(leverPull));
+setLaunch(launchMode, false);
 const sndLabel = () => { for (const [id,on] of [['snd',sound],['mus',music]]){ $(id).setAttribute('aria-pressed', on); $(id).style.opacity = on ? 1 : 0.5; $(id).style.textDecoration = on ? 'none' : 'line-through'; } };
 sndLabel();
 $('snd').addEventListener('click', () => { sound = !sound; sndLabel(); persist(); });
@@ -1048,7 +1135,7 @@ $('shop').addEventListener('click', ev => {
   if (ub){ const u = UPGRADES.find(x => x.id === ub.dataset.upg), lvl = g.upg[u.id], cost = u.costs[lvl]; if (cost && g.balls >= cost){ g.balls -= cost; g.upg[u.id]++; sfx.jackpot(); toast(u.name+' level '+g.upg[u.id], 1000); } }
   if (bb || ub){ persist(); renderShop(); const again = $('shop').querySelector(`[data-buff="${bb?.dataset.buff}"],[data-upg="${ub?.dataset.upg}"]`); again?.focus(); }
 });
-addEventListener('keydown', ev => { if (overlayOpen && ev.key === 'Escape'){ if (!$('shop').hidden) closeShop(); if (!$('catsPage').hidden) closeCats(); if (!$('authPage').hidden) closeAuth(); } });
+addEventListener('keydown', ev => { if (overlayOpen && ev.key === 'Escape'){ if (!$('shop').hidden) closeShop(); if (!$('catsPage').hidden) closeCats(); if (!$('authPage').hidden) closeAuth(); if (!$('setPage').hidden) closeSettings(); } });
 let buffsText = '';
 function drawBuffs(){
   const t = [];
@@ -1173,6 +1260,7 @@ function applySave(d){
   if (Array.isArray(d.cats)){ owned.clear(); for (const id of d.cats) if (catById(id)) owned.add(id); }
   if (d.skin && SKINS.includes(d.skin)){ skin = d.skin; applySkin(); }
   if (typeof d.sound === 'boolean') sound = d.sound;
+  if (d.launch === 'hold' || d.launch === 'lever') setLaunch(d.launch, false);
   if (typeof d.music === 'boolean' && d.music !== music){ music = d.music; if (music){ ctxA(); startMusic(); } else stopMusic(); }
   sndLabel();
 }
