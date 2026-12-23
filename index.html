@@ -61,6 +61,26 @@ canvas{display:block;border-radius:22px;background:var(--cab);box-shadow:0 0 0 6
 .item button{grid-row:1/3;grid-column:2;background:var(--accent);color:#fff;min-width:86px;min-height:44px}
 .item button:disabled{background:var(--cab);color:var(--soft);cursor:default}
 h1{white-space:nowrap}
+#acct{width:40px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
+#acct svg{width:24px;height:24px}
+#acct.on{background:var(--accent);color:#fff}
+#authPage{position:fixed;inset:0;background:#2a1c4d88;display:flex;align-items:center;justify-content:center;z-index:6;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#authPage[hidden]{display:none}
+#authPage .panel{max-width:420px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 4px;background:var(--cab);padding:4px;border-radius:14px}
+.tabs button{background:transparent;color:var(--soft)}
+.tabs button[aria-selected="true"]{background:var(--bg);color:var(--ink)}
+.afield{display:grid;gap:4px;margin-top:10px;font-weight:700;font-size:15px}
+.afield input{font:inherit;font-weight:600;color:var(--ink);background:var(--field);border:2px solid var(--cab);border-radius:12px;padding:10px 12px;min-height:46px}
+.afield input:focus{border-color:var(--accent)}
+.abtn{width:100%;margin-top:14px;min-height:48px;background:var(--accent);color:#fff;font-size:18px}
+.abtn:disabled{opacity:.6;cursor:default}
+.alink{width:100%;margin-top:8px;background:transparent;color:var(--soft);text-decoration:underline}
+.amsg{min-height:20px;margin:10px 0 0;font-weight:700;font-size:14px;color:var(--soft)}
+.amsg.err{color:#c0306a}
+.who{margin:12px 0 0;padding:12px;border-radius:14px;background:var(--field);font-weight:700;word-break:break-all}
+header .ic{display:none;width:22px;height:22px}
+@media(max-width:430px){header button{width:40px;padding:0 !important;flex:none;display:grid;place-items:center}header .lbl{display:none}header .ic{display:block}h1{flex:1}}
 @media(max-width:380px){h1{font-size:18px !important}header button{padding:0 6px !important;font-size:14px !important}}
 @media(max-width:430px){header{gap:5px}h1{font-size:21px}header button{padding:0 8px;font-size:15px}.chip{padding:4px 9px 2px;font-size:16px}.chip b{font-size:17px}}
 #toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);background:var(--glass);color:var(--ink);padding:10px 18px;border-radius:16px;font-weight:800;font-size:22px;text-align:center;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 6px 24px #0003;white-space:nowrap}
@@ -103,9 +123,10 @@ h1{white-space:nowrap}
   <header>
     <h1>Pachink<span>cat</span></h1>
     <div class="chip" title="Balls"><i class="ball"></i><b id="count">500</b></div>
-    <button id="skin" aria-label="Change colour skin">Skin</button>
-    <button id="snd" aria-pressed="true">Sound</button>
-    <button id="mus" aria-pressed="true">Music</button>
+    <button id="skin" aria-label="Change colour skin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.6-1.2-.6-2 0-.8.7-1.4 1.5-1.4H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7 12.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span class="lbl">Skin</span></button>
+    <button id="snd" aria-label="Sound" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.4 6a8.5 8.5 0 0 1 0 12L17 16.6a6.5 6.5 0 0 0 0-9.2z"/></svg><span class="lbl">Sound</span></button>
+    <button id="mus" aria-label="Music" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4l11-2v13.5a3 3 0 1 1-2-2.8V6.2l-7 1.3v10a3 3 0 1 1-2-2.8z"/></svg><span class="lbl">Music</span></button>
+    <button id="acct" aria-haspopup="dialog" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3l3.2 4.2a8 8 0 0 1 7.6 0L19 3l.8 7A7.6 7.6 0 0 1 20 12a8 8 0 0 1-16 0c0-.7 0-1.4.2-2z"/><circle cx="9.3" cy="12" r="1.2" fill="var(--cab)"/><circle cx="14.7" cy="12" r="1.2" fill="var(--cab)"/></svg></button>
   </header>
   <div id="stage">
     <canvas id="cv" aria-label="Pachinko board"></canvas>
@@ -126,6 +147,28 @@ h1{white-space:nowrap}
       <p class="note">The game pauses while the shop is open.</p>
       <h3>Power-ups</h3><div id="shopBuffs" class="items"></div>
       <h3>Upgrades</h3><div id="shopUpg" class="items"></div>
+    </div>
+  </div>
+  <div id="authPage" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
+    <div class="panel">
+      <div class="shead"><h2 id="authTitle">Save your cats</h2><button id="authClose" aria-label="Close account page">Close</button></div>
+      <div id="authForm">
+        <p class="note">Make an account to keep your tokens, upgrades and cats on any device.</p>
+        <div class="tabs" role="tablist"><button role="tab" id="tabUp" aria-selected="true">Sign up</button><button role="tab" id="tabIn" aria-selected="false">Log in</button></div>
+        <form id="authF" novalidate>
+          <label class="afield">Email<input id="aEmail" type="email" autocomplete="email" required></label>
+          <label class="afield">Password<input id="aPass" type="password" autocomplete="new-password" minlength="6" required></label>
+          <p class="amsg" id="aMsg" role="status"></p>
+          <button class="abtn" id="aGo" type="submit">Create account</button>
+        </form>
+        <button class="alink" id="aGuest">Play as guest (saves on this device only)</button>
+      </div>
+      <div id="authMe" hidden>
+        <p class="who" id="aWho"></p>
+        <p class="amsg" id="aSync" role="status"></p>
+        <button class="abtn" id="aSyncNow">Save now</button>
+        <button class="alink" id="aOut">Log out</button>
+      </div>
     </div>
   </div>
   <div id="controls">
@@ -427,7 +470,10 @@ if (typeof save.balls === 'number') g.balls = save.balls;
 if (save.upg) Object.assign(g.upg, save.upg);
 if (save.buffs) Object.assign(g.buffs, save.buffs);
 let skin = save.skin || 'violet', sound = save.sound !== false;
-const persist = () => { try { localStorage.setItem('pachinkcat', JSON.stringify({balls:g.balls, skin, sound, music, upg:g.upg, buffs:g.buffs, cats:[...owned]})); } catch {} };
+const cloud = {dirty:false, session:null, last:0, busy:false, err:''};
+const snapshot = () => ({balls:g.balls, skin, sound, music, upg:g.upg, buffs:g.buffs, cats:[...owned]});
+let saveT0 = save.t || 0, saveOwner = save.owner || null, lastSnap = '';
+const persist = () => { const d = snapshot(), j = JSON.stringify(d); if (j !== lastSnap){ lastSnap = j; saveT0 = Date.now(); cloud.dirty = true; } try { localStorage.setItem('pachinkcat', JSON.stringify({...d, t:saveT0, owner:saveOwner, guest:save.guest})); } catch {} };
 const applySkin = () => { if (skin==='violet') delete document.documentElement.dataset.skin; else document.documentElement.dataset.skin = skin; readColors(); };
 let col = {};
 function readColors(){ const cs = getComputedStyle(document.documentElement); for (const k of ['cab','cab2','field','ink','soft','accent','gold','pin','rail','glass','fever']) col[k] = cs.getPropertyValue('--'+k).trim(); }
@@ -881,7 +927,7 @@ $('shop').addEventListener('click', ev => {
   if (ub){ const u = UPGRADES.find(x => x.id === ub.dataset.upg), lvl = g.upg[u.id], cost = u.costs[lvl]; if (cost && g.balls >= cost){ g.balls -= cost; g.upg[u.id]++; sfx.jackpot(); toast(u.name+' level '+g.upg[u.id], 1000); } }
   if (bb || ub){ persist(); renderShop(); const again = $('shop').querySelector(`[data-buff="${bb?.dataset.buff}"],[data-upg="${ub?.dataset.upg}"]`); again?.focus(); }
 });
-addEventListener('keydown', ev => { if (overlayOpen && ev.key === 'Escape'){ if (!$('shop').hidden) closeShop(); if (!$('catsPage').hidden) closeCats(); } });
+addEventListener('keydown', ev => { if (overlayOpen && ev.key === 'Escape'){ if (!$('shop').hidden) closeShop(); if (!$('catsPage').hidden) closeCats(); if (!$('authPage').hidden) closeAuth(); } });
 let buffsText = '';
 function drawBuffs(){
   const t = [];
@@ -971,7 +1017,140 @@ function frame(now){
 }
 resize(); readColors();
 requestAnimationFrame(frame);
-window.__pk = {g, spawnCat, kittenShower, music: () => ({step: musStep, running: !!musTimer})};
+/* ========== ACCOUNTS + CLOUD SAVE (Supabase Auth + one "progress" row per player) ========== */
+const SB_URL = 'https://ikbtftbbyqegwxuxctif.supabase.co';
+const SB_KEY = 'sb_publishable_84oDHHHDVAhWy6Qm4Nqccw_LDBN6sJ1';   // publishable key: safe in the page, data is guarded by row-level security
+const SESS_KEY = 'pachinkcat-session';
+async function sb(path, {method='GET', body, auth=true, headers={}, keepalive=false} = {}){
+  const h = {apikey: SB_KEY, 'Content-Type': 'application/json', ...headers};
+  if (auth && cloud.session) h.Authorization = 'Bearer ' + cloud.session.access_token;
+  const r = await fetch(SB_URL + path, {method, headers: h, body: body ? JSON.stringify(body) : undefined, keepalive});
+  const txt = await r.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch {}
+  if (!r.ok) throw new Error(data?.msg || data?.error_description || data?.message || ('Error ' + r.status));
+  return data;
+}
+function setSession(d){
+  if (!d?.access_token){ cloud.session = null; try { localStorage.removeItem(SESS_KEY); } catch {} return; }
+  cloud.session = {access_token:d.access_token, refresh_token:d.refresh_token, expires_at: d.expires_at || (Math.floor(Date.now()/1000) + (+d.expires_in || 3600)), user: d.user || cloud.session?.user};
+  try { localStorage.setItem(SESS_KEY, JSON.stringify(cloud.session)); } catch {}
+}
+async function freshToken(){
+  const s = cloud.session; if (!s) return false;
+  if (s.expires_at - 60 > Date.now()/1000) return true;
+  try { setSession(await sb('/auth/v1/token?grant_type=refresh_token', {method:'POST', auth:false, body:{refresh_token:s.refresh_token}})); return true; }
+  catch (e) { if (/invalid|expired|not found/i.test(e.message)){ setSession(null); acctLabel(); } return false; }
+}
+function applySave(d){
+  if (typeof d.balls === 'number') g.balls = d.balls;
+  if (d.upg) Object.assign(g.upg, d.upg);
+  if (d.buffs) Object.assign(g.buffs, d.buffs);
+  if (Array.isArray(d.cats)){ owned.clear(); for (const id of d.cats) if (catById(id)) owned.add(id); }
+  if (d.skin && SKINS.includes(d.skin)){ skin = d.skin; applySkin(); }
+  if (typeof d.sound === 'boolean') sound = d.sound;
+  if (typeof d.music === 'boolean' && d.music !== music){ music = d.music; if (music){ ctxA(); startMusic(); } else stopMusic(); }
+  sndLabel();
+}
+async function pushSave(keepalive=false){
+  if (!cloud.session || cloud.busy) return;
+  if (!(await freshToken())) return;
+  cloud.busy = true; const t = saveT0 || Date.now();
+  try {
+    await sb('/rest/v1/progress?on_conflict=user_id', {method:'POST', keepalive, headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+      body:{user_id: cloud.session.user.id, data: snapshot(), updated_at: new Date(t).toISOString()}});
+    cloud.dirty = false; cloud.last = Date.now(); cloud.err = '';
+  } catch (e) { cloud.err = e.message; }
+  cloud.busy = false; syncLabel();
+}
+// after logging in: load the account's save, or upload the device save if the account has none
+async function pullSave(){
+  if (!(await freshToken())) return;
+  const uid = cloud.session.user.id;
+  try {
+    const rows = await sb('/rest/v1/progress?select=data,updated_at&user_id=eq.' + encodeURIComponent(uid));
+    const row = rows?.[0], cloudT = row ? Date.parse(row.updated_at) : 0;
+    // an account that already has a save keeps it; guest progress only moves into an account with no save
+    if (row && (saveOwner !== uid || cloudT >= saveT0)){ applySave(row.data); saveT0 = cloudT; saveOwner = uid; lastSnap = JSON.stringify(snapshot()); cloud.dirty = false; persist(); cloud.last = Date.now(); toast('Progress loaded', 1200); }
+    else { saveOwner = uid; cloud.dirty = true; persist(); await pushSave(); }
+    cloud.err = '';
+  } catch (e) { cloud.err = e.message; }
+  syncLabel();
+}
+// UI
+let authMode = 'up', authReturn = null;
+const acctLabel = () => { const on = !!cloud.session; $('acct').classList.toggle('on', on); $('acct').setAttribute('aria-label', on ? 'Account: logged in' : 'Account: sign up or log in'); };
+function syncLabel(){
+  if ($('authPage').hidden || !cloud.session) return;
+  $('aSync').classList.toggle('err', !!cloud.err);
+  $('aSync').textContent = cloud.err ? "Couldn't reach the save server. Your progress is still saved on this device." :
+    cloud.last ? 'Saved to your account at ' + new Date(cloud.last).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) + '.' : 'Saving to your account…';
+}
+function setMode(m){
+  authMode = m;
+  $('tabUp').setAttribute('aria-selected', m==='up'); $('tabIn').setAttribute('aria-selected', m==='in');
+  $('aGo').textContent = m==='up' ? 'Create account' : 'Log in';
+  $('aPass').autocomplete = m==='up' ? 'new-password' : 'current-password';
+  msg('');
+}
+const msg = (t, err=false) => { $('aMsg').textContent = t; $('aMsg').classList.toggle('err', err); };
+function renderAuth(){
+  const on = !!cloud.session;
+  $('authForm').hidden = on; $('authMe').hidden = !on;
+  $('authTitle').textContent = on ? 'Your account' : 'Save your cats';
+  if (on){ $('aWho').textContent = 'Logged in as ' + (cloud.session.user?.email || 'player'); syncLabel(); }
+}
+function openAuth(){ overlayOpen = true; authReturn = document.activeElement; charging.clear(); renderAuth(); $('authPage').hidden = false; (cloud.session ? $('aSyncNow') : $('aEmail')).focus(); }
+function closeAuth(){ overlayOpen = false; $('authPage').hidden = true; last = performance.now(); authReturn?.focus?.(); }
+$('acct').addEventListener('click', openAuth);
+$('authClose').addEventListener('click', () => { if (!cloud.session && !save.guest){ save.guest = true; persist(); } closeAuth(); });
+$('authPage').addEventListener('click', ev => { if (ev.target === $('authPage')) $('authClose').click(); });
+$('tabUp').addEventListener('click', () => setMode('up'));
+$('tabIn').addEventListener('click', () => setMode('in'));
+$('aGuest').addEventListener('click', () => { save.guest = true; persist(); closeAuth(); });
+$('authF').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const email = $('aEmail').value.trim(), password = $('aPass').value;
+  if (!/^\S+@\S+\.\S+$/.test(email)) return msg('Enter a valid email address.', true);
+  if (password.length < 6) return msg('Use a password of at least 6 characters.', true);
+  $('aGo').disabled = true; msg(authMode==='up' ? 'Creating your account…' : 'Logging in…');
+  try {
+    const d = authMode==='up'
+      ? await sb('/auth/v1/signup', {method:'POST', auth:false, body:{email, password}})
+      : await sb('/auth/v1/token?grant_type=password', {method:'POST', auth:false, body:{email, password}});
+    if (d?.access_token){ setSession(d); acctLabel(); $('aPass').value = ''; msg(''); renderAuth(); await pullSave(); }
+    else { setMode('in'); msg('Check your inbox to confirm your email, then log in here.'); }
+  } catch (e) {
+    const m = e.message || '';
+    msg(/fetch|network|load failed/i.test(m) ? "Couldn't reach the save server. Check your connection and try again." :
+        /invalid login/i.test(m) ? 'That email and password don\u2019t match.' :
+        /not confirmed/i.test(m) ? 'Confirm your email first. The link is in your inbox.' :
+        /already registered/i.test(m) ? 'That email already has an account. Log in instead.' : m, true);
+  }
+  $('aGo').disabled = false;
+});
+$('aSyncNow').addEventListener('click', async () => { persist(); cloud.dirty = true; $('aSync').textContent = 'Saving…'; await pushSave(); });
+$('aOut').addEventListener('click', async () => {
+  await pushSave();
+  try { await sb('/auth/v1/logout', {method:'POST'}); } catch {}
+  setSession(null); save.guest = true; persist(); acctLabel(); renderAuth(); setMode('in'); msg('Logged out. Your progress stays on this device.');
+});
+// background sync: every 10 s while there are changes, and when the tab is hidden or closed
+setInterval(() => { if (cloud.dirty && cloud.session) pushSave(); }, 10000);
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && cloud.dirty && cloud.session){ persist(); pushSave(true); } });
+// start-up: restore the session, accept an email-confirmation link, or show the signup page on a first visit
+(async () => {
+  lastSnap = JSON.stringify(snapshot());   // the loaded save is not a new change
+  try { cloud.session = JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch {}
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get('access_token')){
+    setSession({access_token:hp.get('access_token'), refresh_token:hp.get('refresh_token'), expires_in:hp.get('expires_in'), expires_at:+hp.get('expires_at') || undefined});
+    history.replaceState(null, '', location.pathname + location.search);
+    try { cloud.session.user = await sb('/auth/v1/user'); setSession(cloud.session); toast('Email confirmed. Welcome!', 1800); } catch { setSession(null); }
+  }
+  acctLabel();
+  if (cloud.session) pullSave();
+  else if (!save.guest && !save.t) openAuth();
+})();
+window.__pk = {g, spawnCat, kittenShower, cloud, music: () => ({step: musStep, running: !!musTimer})};
 }
 </script>
 </body>
