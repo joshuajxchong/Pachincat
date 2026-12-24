@@ -15,6 +15,7 @@ The board, physics and rules live in the `<script id="core">` block of `index.ht
 | `node sim/sim.mjs index.html 0,0.5,1` | Pocket hit rates and return at each launch strength (0 to 1) |
 | `node sim/full.mjs index.html 6000` | Overall return for a full session of that many balls, including CATPOTs |
 | `node sim/splitsim.mjs index.html` | Split Shot behaviour, including balls escaping the rail |
+| `node sim/spinval.mjs index.html` | What one free spin is worth in balls, used to price the cat food (takes several minutes) |
 | `node sim/one.mjs index.html` | The path of a single ball at three launch strengths |
 | `node sim/stuck.mjs index.html` | Balls still on the board after a minute, which points to places they get stuck |
 
