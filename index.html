@@ -13,8 +13,10 @@
 :root[data-skin=mint]{--bg:#e3f7ee;--cab:#9fe0c4;--cab2:#6cc9a4;--field:#f4fffa;--ink:#1f4a3b;--soft:#4f806e;--accent:#ff9c6b;--rail:#4fb08b;--fever:#ff7a59}
 :root[data-skin=midnight]{color-scheme:dark;--bg:#191430;--cab:#3b2f6b;--cab2:#5a48a0;--field:#241d45;--ink:#f1eaff;--soft:#b6a8e6;--accent:#ff8fd0;--pin:#d9b979;--rail:#8f7be0;--glass:#2e2657;--fever:#ff66c4}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;touch-action:manipulation}
+button{touch-action:manipulation}
+html.zoomed *{touch-action:manipulation!important}   /* if the page does get zoomed, let a pinch anywhere undo it */
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #app{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(6px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
 header{width:100%;max-width:520px;display:flex;align-items:center;gap:8px;padding:2px 2px 6px}
 h1{font-size:23px;line-height:1;margin:0;font-weight:800;letter-spacing:.2px;flex:1}
@@ -71,7 +73,7 @@ h1{white-space:nowrap}
 .tabs button{background:transparent;color:var(--soft)}
 .tabs button[aria-selected="true"]{background:var(--bg);color:var(--ink)}
 .afield{display:grid;gap:4px;margin-top:10px;font-weight:700;font-size:15px}
-.afield input{font:inherit;font-weight:600;color:var(--ink);background:var(--field);border:2px solid var(--cab);border-radius:12px;padding:10px 12px;min-height:46px}
+.afield input{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--field);border:2px solid var(--cab);border-radius:12px;padding:10px 12px;min-height:46px}
 .afield input:focus{border-color:var(--accent)}
 .abtn{width:100%;margin-top:14px;min-height:48px;background:var(--accent);color:#fff;font-size:18px}
 .abtn:disabled{opacity:.6;cursor:default}
@@ -567,7 +569,10 @@ const ro = new ResizeObserver(resize); ro.observe($('stage'));
 
 // ---------- audio (synthesised) ----------
 let ac = null;
-function ctxA(){ if (!ac){ try { ac = new (window.AudioContext||window.webkitAudioContext)(); } catch { return null; } } if (ac.state==='suspended') ac.resume(); return ac; }
+function ctxA(){ if (!ac){ try { ac = new (window.AudioContext||window.webkitAudioContext)(); } catch { return null; } } if (ac.state!=='running') ac.resume().catch(()=>{}); return ac; }
+// iPhones play Web Audio as a ringer sound, so the silent switch mutes it. 'playback' keeps the music audible, but pauses
+// other apps' audio, so use it only while the music is on.
+function audioRoute(){ try { if (navigator.audioSession) navigator.audioSession.type = music ? 'playback' : 'ambient'; } catch {} }
 function audio(){ const a = (sound || music) ? ctxA() : null; if (music && a) startMusic(); return sound ? a : null; }
 
 // ---------- background music: an original, happy loop synthesised live ----------
@@ -609,7 +614,11 @@ function startMusic(){
   musNext = a.currentTime + 0.05; musTimer = setInterval(musTick, 60); musTick();
 }
 function stopMusic(){ if (musTimer){ clearInterval(musTimer); musTimer = null; } if (musGain && ac) musGain.gain.setTargetAtTime(0, ac.currentTime, 0.05); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); else if (music && ac) startMusic(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); else if (music && ac){ ctxA(); startMusic(); } });
+// Safari only lets audio start from the end of a touch, a click or a key, never from pointerdown. Keep listening after the
+// first one, because a call or switching apps can stop the audio again.
+audioRoute();
+for (const t of ['touchend','click','keydown']) document.addEventListener(t, () => { if (!ac || ac.state !== 'running' || (music && !musTimer)) audio(); }, {capture:true, passive:true});
 function tone(f, d=0.08, type='sine', vol=0.15, slide=0){
   const a = audio(); if (!a) return;
   const o = a.createOscillator(), gn = a.createGain(), t = a.currentTime;
@@ -1083,6 +1092,21 @@ function handleLog(){
   g.log.length = 0;
 }
 
+// ---------- no accidental zoom (Safari ignores user-scalable=no) ----------
+const zoomed = () => (window.visualViewport?.scale || 1) > 1.01;
+window.visualViewport?.addEventListener('resize', () => document.documentElement.classList.toggle('zoomed', zoomed()));
+// block pinch and double-tap zoom, but never while zoomed in, so there is always a way back out
+for (const t of ['gesturestart','gesturechange']) document.addEventListener(t, ev => { if (!zoomed()) ev.preventDefault(); }, {passive:false});
+let tapStart = null, tapEnd = 0;
+document.addEventListener('touchstart', ev => { const t = ev.changedTouches[0]; tapStart = ev.touches.length === 1 ? {x:t.clientX, y:t.clientY} : null; }, {capture:true, passive:true});
+document.addEventListener('touchend', ev => {
+  const t = ev.changedTouches[0], tap = tapStart && Math.hypot(t.clientX-tapStart.x, t.clientY-tapStart.y) < 10;
+  const quick = ev.timeStamp - tapEnd < 400; tapEnd = tap ? ev.timeStamp : 0; tapStart = null;
+  if (!tap || !quick || zoomed() || !ev.cancelable || ev.target.closest('input')) return;
+  ev.preventDefault();                                          // stops the zoom, but also the click, so send that ourselves
+  (ev.target.closest('button') || ev.target).click?.();
+}, {passive:false});
+
 // ---------- input ----------
 function boardPoint(ev){ const r = cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)/scale, y:(ev.clientY-r.top)/scale}; }
 function catAt(p){ return cats.find(c => Math.abs(p.x-c.x) < 34 && p.y > c.y-50 && p.y < c.y+18); }
@@ -1172,7 +1196,7 @@ setLaunch(launchMode, false);
 const sndLabel = () => { for (const [id,on] of [['snd',sound],['mus',music]]){ $(id).setAttribute('aria-pressed', on); $(id).style.opacity = on ? 1 : 0.5; $(id).style.textDecoration = on ? 'none' : 'line-through'; } };
 sndLabel();
 $('snd').addEventListener('click', () => { sound = !sound; sndLabel(); persist(); });
-$('mus').addEventListener('click', () => { music = !music; sndLabel(); persist(); if (music){ ctxA(); startMusic(); } else stopMusic(); });
+$('mus').addEventListener('click', () => { music = !music; audioRoute(); sndLabel(); persist(); if (music){ ctxA(); startMusic(); } else stopMusic(); });
 
 
 // ---------- shop: power-ups and upgrades ----------
@@ -1502,7 +1526,7 @@ function applySave(d){
   if (typeof d.sound === 'boolean') sound = d.sound;
   if (d.food) for (const k of Object.keys(food)) food[k] = Math.max(0, d.food[k] | 0), feedLabel();
   if (d.launch === 'hold' || d.launch === 'lever') setLaunch(d.launch, false);
-  if (typeof d.music === 'boolean' && d.music !== music){ music = d.music; if (music){ ctxA(); startMusic(); } else stopMusic(); }
+  if (typeof d.music === 'boolean' && d.music !== music){ music = d.music; audioRoute(); if (music){ ctxA(); startMusic(); } else stopMusic(); }
   sndLabel();
 }
 async function pushSave(keepalive=false){
