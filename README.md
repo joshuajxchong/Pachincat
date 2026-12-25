@@ -1,4 +1,4 @@
-# Pachinkcat
+# Pachincat
 
 A cat-themed pachinko game for phones and desktop browsers. Launch balls through the pins, land them in the cat bed to spin the reels, and hit a CATPOT.
 
