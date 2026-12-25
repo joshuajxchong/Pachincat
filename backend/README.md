@@ -1,4 +1,4 @@
-# Pachinkcat accounts (Supabase)
+# Pachincat accounts (Supabase)
 
 The game talks to Supabase directly from the browser, with no server of its own.
 

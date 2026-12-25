@@ -1,4 +1,4 @@
--- Pachinkcat: cloud saves. Run once in Supabase → SQL Editor → New query → Run.
+-- Pachincat: cloud saves. Run once in Supabase → SQL Editor → New query → Run.
 -- One row per player. Row-level security means each player can only read and write their own row.
 
 create table if not exists public.progress (
